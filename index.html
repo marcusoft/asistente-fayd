@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Asistente IA - FAyD UNaM</title>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <script src="https://js.puter.com/v2/"></script>
   <style>
     :root {
       --primary: #0284c7;
@@ -153,6 +152,8 @@
   </form>
 
   <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxH1PxJmfVMLpXlB86AKHe9FFAs8cXJjrw9fdRVLhNf16_QzX9zIj_KtFCKdSnzs2a8bA/exec';
+
     const params = new URLSearchParams(window.location.search);
     const rol = params.get('rol') === 'docente' ? 'docente' : 'estudiante';
 
@@ -245,19 +246,22 @@ REGLAS DE TRABAJO:
       btn.disabled = true;
 
       try {
-        const response = await puter.ai.chat(history, {
-          model: 'gemini-2.5-flash',
-          temperature: rol === 'estudiante' ? 0.3 : 0.6
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            messages: history,
+            temperature: rol === 'estudiante' ? 0.3 : 0.6
+          })
         });
 
-        const reply = typeof response === 'string'
-          ? response
-          : (response?.message?.content || String(response));
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
 
-        loadingMsg.textContent = reply.trim();
-        history.push({ role: 'assistant', content: reply.trim() });
+        loadingMsg.textContent = data.reply.trim();
+        history.push({ role: 'assistant', content: data.reply.trim() });
       } catch (err) {
-        loadingMsg.textContent = 'No se pudo conectar en este momento: ' + (err.message || err);
+        loadingMsg.textContent = 'Error de conexión: ' + err.message;
       } finally {
         btn.disabled = false;
       }
