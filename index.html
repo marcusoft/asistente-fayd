@@ -450,7 +450,7 @@
   </div>
 
   <script>
-    const GAS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbx3DFqot_ZygGtmVWdp7gihoYlTU0Hk5EsLg8k5LQZE-ppWBRK9G9rhVo3MAJDZf1Fwqw/exec';
+    const GAS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbx3DFqot_ZygGtmVWdp7gihoYITU0Hk5EsLg8k5LQZE-ppWBRK9G9rhVo3MAJDZf1Fwqw/exec';
 
     const params = new URLSearchParams(window.location.search);
     const ROL = params.get('rol') === 'docente' ? 'docente' : 'estudiante';
@@ -661,7 +661,7 @@ REGLAS:
         }
       } catch (err) {
         removeTyping();
-        appendMessage('assistant', 'Error de comunicación con el servicio académico. Intentá nuevamente en unos segundos.', true);
+        appendMessage('assistant', 'Detalle técnico de conexión: ' + err.message, true);
       } finally {
         isBusy = false;
         btnSend.disabled = false;
