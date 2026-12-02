@@ -54,7 +54,6 @@
       background: var(--bg-app);
     }
 
-    /* Encabezado editorial con acento institucional superior */
     .app-header {
       display: flex;
       align-items: center;
@@ -146,7 +145,6 @@
       border-color: #cbd5e1;
     }
 
-    /* Área de conversación */
     .chat-stream {
       flex: 1;
       overflow-y: auto;
@@ -155,6 +153,7 @@
       flex-direction: column;
       gap: 14px;
       background: var(--bg-app);
+      scroll-padding-top: 14px;
     }
 
     .chat-stream::-webkit-scrollbar {
@@ -287,7 +286,6 @@
       background: var(--brand-soft);
     }
 
-    /* Indicador de escritura sobrio */
     .typing-bar {
       display: inline-flex;
       align-items: center;
@@ -310,7 +308,6 @@
       40% { opacity: 1; transform: scale(1.1); }
     }
 
-    /* Pie con sugerencias rápidas y composer unificado */
     .app-footer {
       padding: 10px 14px 12px;
       background: var(--bg-app);
@@ -453,8 +450,7 @@
   </div>
 
   <script>
-    // IMPORTANTE: Pegá aquí la misma URL /exec de tu Google Apps Script
-    const GAS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbx3DFqot_ZygGtmVWdp7gihoYlTU0Hk5EsLg8k5LQZE-ppWBRK9G9rhVo3MAJDZf1Fwqw/exec';
+    const GAS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbx3DFqot_ZygGtmVWdp7gihoYITU0Hk5EsLg8k5LQZE-ppWBRK9G9rhVo3MAJDZf1Fwqw/exec';
 
     const params = new URLSearchParams(window.location.search);
     const ROL = params.get('rol') === 'docente' ? 'docente' : 'estudiante';
@@ -515,7 +511,6 @@ REGLAS:
     let history = [];
     let isBusy = false;
 
-    // Renderizar acciones rápidas
     currentCfg.chips.forEach(chip => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -535,13 +530,9 @@ REGLAS:
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
 
-      // Bloques de código ```...```
       safe = safe.replace(/```([\s\S]*?)```/g, (_, code) => `<pre><code>${code.trim()}</code></pre>`);
-      // Código en línea `...`
       safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
-      // Negritas **...**
       safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-      // Saltos de línea
       return safe.replace(/\n/g, '<br>');
     }
 
@@ -579,7 +570,12 @@ REGLAS:
       row.appendChild(label);
       row.appendChild(body);
       chatStream.appendChild(row);
-      chatStream.scrollTop = chatStream.scrollHeight;
+
+      if (role === 'user') {
+        chatStream.scrollTop = chatStream.scrollHeight;
+      } else {
+        row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     function showTyping() {
